@@ -9,39 +9,55 @@ permissions:
   contents: read
 
 jobs:
-  build:
 
+  lint:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v6
-    - name: Install uv
-      uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
-      with:
-        python-version: ${{ matrix.python-version }}
-        activate-environment: true
-    - name: Dependencies
-      run: |
-        uv sync
-    - name: Lint
-      run: |
-        poe lint
-    - name: Tests
-      env:
-        RTM_API_KEY: ${{ secrets.RTM_API_KEY }}
-        RTM_SHARED_SECRET: ${{ secrets.RTM_SHARED_SECRET }}
-        RTM_TOKEN: ${{ secrets.RTM_TOKEN }}
-      run: |
-        python -c "import rtmilk"
-        if python --version | grep -q 'Python 3.15' ; then
-          poe test-with-coverage
-        fi
-    - name: Codecov
-      uses: codecov/codecov-action@v6
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
+      - uses: actions/checkout@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # 10.4.0
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          ignore-nothing-to-cache: true
+      - name: Dependencies
+        run: uv sync
+      - name: Import test
+        run: python -c "import rtmilk"
+      - name: Linter
+        run: poe lint
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secrets
+        env:
+          RTM_API_KEY: ${{ secrets.RTM_API_KEY }}
+          RTM_SHARED_SECRET: ${{ secrets.RTM_SHARED_SECRET }}
+          RTM_TOKEN: ${{ secrets.RTM_TOKEN }}
+        run: |
+          if [ -z "$RTM_API_KEY" ] && [ -z "$RTM_SHARED_SECRET" ] && [ -z "$RTM_TOKEN" ]; then
+            echo "::error::At least one required secret (RTM_API_KEY, RTM_SHARED_SECRET, RTM_TOKEN) is missing. Forked pull requests do not have access to repository secrets"
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # 10.4.0
+        with:
+          enable-cache: true
+          python-version: 3.15
+          activate-environment: true
+          ignore-nothing-to-cache: true
+      - name: Dependencies
+        run: uv sync
+      - name: Tests
+        env:
+          RTM_API_KEY: ${{ secrets.RTM_API_KEY }}
+          RTM_SHARED_SECRET: ${{ secrets.RTM_SHARED_SECRET }}
+          RTM_TOKEN: ${{ secrets.RTM_TOKEN }}
+        run: poe test
