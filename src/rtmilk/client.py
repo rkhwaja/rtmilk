@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from logging import getLogger
 
-from pydantic import validate_call
+from pydantic import InstanceOf, validate_call
 
 from .api_async import APIAsync
 from .api_sync import API
@@ -137,9 +137,10 @@ class _Client:
 		return _CreateListOfTasks(self, listResponse)
 
 	@validate_call
-	def Add(self, name: str) -> Task:
+	def Add(self, name: str, parent: InstanceOf[Task] | None = None) -> Task:
 		_log.info(f'Add: {name}')
-		taskResponse = _RaiseIfError(self.api.TasksAdd(self.timeline, name)) # ty: ignore[invalid-argument-type]
+		parentId = parent._taskId if parent is not None else None
+		taskResponse = _RaiseIfError(self.api.TasksAdd(self.timeline, name, parent_task_id=parentId)) # ty: ignore[invalid-argument-type]
 		return _CreateFromTaskSeries(self, listId=taskResponse.list.id, taskSeries=taskResponse.list.taskseries[0])
 
 	@validate_call
@@ -165,9 +166,10 @@ class _Client:
 		return _CreateListOfTasks(self, listResponse)
 
 	@validate_call
-	async def AddAsync(self, name: str) -> Task:
+	async def AddAsync(self, name: str, parent: InstanceOf[Task] | None = None) -> Task:
 		_log.info(f'AddAsync: {name}')
-		taskResponse = _RaiseIfError(await self.apiAsync.TasksAdd(self.timeline, name)) # ty: ignore[invalid-argument-type]
+		parentId = parent._taskId if parent is not None else None
+		taskResponse = _RaiseIfError(await self.apiAsync.TasksAdd(self.timeline, name, parent_task_id=parentId)) # ty: ignore[invalid-argument-type]
 		return _CreateFromTaskSeries(self, listId=taskResponse.list.id, taskSeries=taskResponse.list.taskseries[0])
 
 	@validate_call

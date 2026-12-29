@@ -25,6 +25,15 @@ except APIError as e:
     print(e)
 ```
 
+To add a subtask, pass the parent task returned by `Add` or `Get`.
+[Subtasks require a Remember The Milk Pro account](https://www.rememberthemilk.com/services/api/methods/rtm.tasks.add.rtm).
+
+```python
+parent = client.Add('Pack for the trip')
+child = client.Add('Find passport', parent=parent)
+another_child = await client.AddAsync('Print tickets', parent=parent)
+```
+
 # Usage of API functions directly
 ```python
 from rtmilk import API, FailStat
