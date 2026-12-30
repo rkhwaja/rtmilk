@@ -94,7 +94,10 @@ lint.select = ["ALL"]
 
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"
-multiline-quotes = "single"
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "tab"
 
 [tool.pytest]
 pythonpath = ["src"]
@@ -110,6 +113,6 @@ dev = [
     "pytest-asyncio>=0.24.0",
     "poethepoet>=0.16.4",
     "ruff>=0.16.1",
-    "ty>=0.0.22",
+    "ty>=1.5.0",
     "pysentry-rs>=0.4.5",
 ]

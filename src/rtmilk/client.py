@@ -145,12 +145,12 @@ class _Client:
 
 	@validate_call
 	def Subscribe(self, url: HttpsUrl, topics: list[str], push_format: str, lease_seconds: int | None = None, filter: str | None = None) -> Subscription:
-		response = _RaiseIfError(self.api.PushSubscribe(url=url, topics=','.join(topics), push_format=push_format, timeline=self.timeline, lease_seconds=lease_seconds, filter=filter))
+		response = _RaiseIfError(self.api.PushSubscribe(url=url, topics=','.join(topics), push_format=push_format, timeline=self.timeline, lease_seconds=lease_seconds, filter=filter))  # ty: ignore[invalid-argument-type]
 		return _CreateSubscriptionFromResponse(response.subscription)
 
 	@validate_call
 	def Unsubscribe(self, id: str) -> None:
-		_RaiseIfError(self.api.PushUnsubscribe(timeline=self.timeline, subscription_id=id))
+		_RaiseIfError(self.api.PushUnsubscribe(timeline=self.timeline, subscription_id=id))  # ty: ignore[invalid-argument-type]
 
 	@validate_call
 	def Subscriptions(self) -> list[Subscription]:
@@ -174,12 +174,12 @@ class _Client:
 
 	@validate_call
 	async def SubscribeAsync(self, url: HttpsUrl, topics: list[str], push_format: str, lease_seconds: int | None = None, filter: str | None = None) -> Subscription:
-		response = _RaiseIfError(await self.apiAsync.PushSubscribe(url=url, topics=','.join(topics), push_format=push_format, timeline=self.timeline, lease_seconds=lease_seconds, filter=filter))
+		response = _RaiseIfError(await self.apiAsync.PushSubscribe(url=url, topics=','.join(topics), push_format=push_format, timeline=self.timeline, lease_seconds=lease_seconds, filter=filter))  # ty: ignore[invalid-argument-type]
 		return _CreateSubscriptionFromResponse(response.subscription)
 
 	@validate_call
 	async def UnsubscribeAsync(self, id: str) -> None:
-		_RaiseIfError(await self.apiAsync.PushUnsubscribe(timeline=self.timeline, subscription_id=id))
+		_RaiseIfError(await self.apiAsync.PushUnsubscribe(timeline=self.timeline, subscription_id=id))  # ty: ignore[invalid-argument-type]
 
 	@validate_call
 	async def SubscriptionsAsync(self) -> list[Subscription]:
