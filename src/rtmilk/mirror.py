@@ -13,7 +13,7 @@ _log = getLogger(__name__)
 @dataclass
 class TaskData:
 	name: str
-	tags: set[str] = field(default_factory=dict)
+	tags: set[str] = field(default_factory=set)
 	startDate: date | datetime | None = None
 	dueDate: date | datetime | None = None
 	notes: str = ''
