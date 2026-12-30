@@ -7,6 +7,7 @@ from ._sansio import ApiSig
 
 _AUTHORIZATION_URL = 'https://www.rememberthemilk.com/services/auth/'
 
+
 class AuthorizationSession:
 	"""Helper for authorizing an app against the RTM API"""
 
@@ -19,6 +20,7 @@ class AuthorizationSession:
 
 	def Done(self):
 		return _RaiseIfError(self._api.AuthGetToken(self._frob))
+
 
 def ValidateWebhookEvent(clientSecret, xHookSignature, eventId):
 	timestamp, signature = xHookSignature.split('.')

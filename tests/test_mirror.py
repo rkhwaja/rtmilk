@@ -2,8 +2,10 @@ from datetime import datetime, timedelta
 
 from rtmilk import Mirror, TaskData
 
+
 def testMirror(mockClient):
 	Mirror(mockClient, [], [TaskData('name')])
+
 
 def test_ChangeTagsOnTaskBeforeStart(client, taskCreator):
 	name = 'rtmilk test ChangeTagsOnTaskBeforeStart'

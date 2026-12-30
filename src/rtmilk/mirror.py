@@ -10,6 +10,7 @@ from rtmilk.models import APIError
 
 _log = getLogger(__name__)
 
+
 @dataclass
 class TaskData:
 	name: str
@@ -17,25 +18,22 @@ class TaskData:
 	startDate: date | datetime | None = None
 	dueDate: date | datetime | None = None
 	notes: str = ''
-	complete: bool | None = False # optional here means that either is acceptable i.e. don't change an existing task's complete value
+	complete: bool | None = False  # optional here means that either is acceptable i.e. don't change an existing task's complete value
 
 	@classmethod
 	def FromTask(cls, task):
-		return TaskData(
-			name=task.name.value,
-			tags=copy(task.tags.value),
-			startDate=task.startDate.value,
-			dueDate=task.dueDate.value,
-			complete=task.complete.value
-		)
+		return TaskData(name=task.name.value, tags=copy(task.tags.value), startDate=task.startDate.value, dueDate=task.dueDate.value, complete=task.complete.value)
+
 
 def _MirrorProperty(property_, value):
 	if property_.value != value:
 		property_.Set(value)
 
+
 async def _MirrorPropertyAsync(property_, value):
 	if property_.value != value:
 		await property_.SetAsync(value)
+
 
 def _MirrorTask(task, taskData):
 	_MirrorProperty(task.tags, taskData.tags)
@@ -49,6 +47,7 @@ def _MirrorTask(task, taskData):
 	if taskData.complete is not None:
 		_MirrorProperty(task.complete, taskData.complete)
 
+
 async def _MirrorTaskAsync(task, taskData):
 	await _MirrorPropertyAsync(task.tags, taskData.tags)
 	try:
@@ -60,6 +59,7 @@ async def _MirrorTaskAsync(task, taskData):
 		await _MirrorPropertyAsync(task.dueDate, taskData.dueDate)
 	if taskData.complete is not None:
 		await _MirrorPropertyAsync(task.complete, taskData.complete)
+
 
 def Mirror(client, existingTasks, requiredTaskData):
 	"""Assumes that there have been no changes since existingTasks were read from the remote
@@ -85,6 +85,7 @@ def Mirror(client, existingTasks, requiredTaskData):
 
 	for task, taskData in matches:
 		_MirrorTask(task, taskData)
+
 
 async def MirrorAsync(client, existingTasks, requiredTaskData):
 	"""Assumes that there have been no changes since existingTasks were read from the remote

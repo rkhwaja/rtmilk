@@ -10,27 +10,32 @@ from pytest import mark, raises
 from rtmilk import AuthResponse, EchoResponse, FailStat, NotePayload, PriorityDirectionEnum, PriorityEnum, RTMList, RTMSmartList, SubscriptionList, Tags, TaskResponse, TaskSeries
 from rtmilk._sansio import TasksGetList
 
+
 def test_validation(api, timeline):
 	with raises(ValidationError):
 		_ = api.TasksAdd(timeline=timeline, name=None)
 	with raises(ValidationError):
-		_ = api.TasksAdd(timeline=timeline, name=randint(0, 10000)) # pydantic 2 doesn't coerce a number to a string
+		_ = api.TasksAdd(timeline=timeline, name=randint(0, 10000))  # pydantic 2 doesn't coerce a number to a string
+
 
 @mark.asyncio
 async def test_validation_async(apiAsync, timeline):
 	with raises(ValidationError):
 		_ = await apiAsync.TasksAdd(timeline=timeline, name=None)
 	with raises(ValidationError):
-		_ = await apiAsync.TasksAdd(timeline=timeline, name=randint(0, 10000)) # pydantic 2 doesn't coerce a number to a string
+		_ = await apiAsync.TasksAdd(timeline=timeline, name=randint(0, 10000))  # pydantic 2 doesn't coerce a number to a string
+
 
 def test_echo(api):
 	response = api.TestEcho(a='1', b='2')
 	assert isinstance(response, EchoResponse), response
 
+
 @mark.asyncio
 async def test_async_echo(apiAsync):
 	response = await apiAsync.TestEcho(a='1', b='2')
 	assert isinstance(response, EchoResponse), response
+
 
 def test_that_unions_are_necessary_for_tag_list(api, timeline, task):
 	taskList = api.TasksGetList(filter=f'name:"{task.list.taskseries[0].name}"')
@@ -51,6 +56,7 @@ def test_that_unions_are_necessary_for_tag_list(api, timeline, task):
 	assert isinstance(theTaskSeries.tags, Tags)
 	assert isinstance(theTaskSeries.tags.tag, list)
 	assert len(theTaskSeries.tags.tag) == 1
+
 
 def test_that_unions_are_necessary_for_notes_list(api, timeline, task):
 	assert isinstance(task, TaskResponse)
@@ -75,6 +81,7 @@ def test_that_unions_are_necessary_for_notes_list(api, timeline, task):
 	assert isinstance(theTaskSeries.notes.note, list)
 	assert len(theTaskSeries.notes.note) == 1
 
+
 def test_optional_in_task_list_payload(api, newList):
 	# this call returns an object with "list" in TaskListPayload, but no taskseries in TasksInListPayload
 	noTasks = api.TasksGetList(list_id=newList.list.id)
@@ -86,33 +93,29 @@ def test_optional_in_task_list_payload(api, newList):
 	assert hasattr(noTasks.tasks, 'list') is True
 	assert hasattr(noTasks.tasks.list, 'taskseries') is False
 
+
 def test_check_token(api):
 	response = api.AuthCheckToken(api.secrets.token)
 	assert isinstance(response, AuthResponse)
 
+
 def test_add_and_delete_basic_task(api, timeline):
 	task = api.TasksAdd(timeline, f'test_add_and_delete_basic_task {uuid4()}')
-	api.TasksDelete(
-		timeline, task.list.id,
-		task.list.taskseries[0].id,
-		task.list.taskseries[0].task[0].id)
+	api.TasksDelete(timeline, task.list.id, task.list.taskseries[0].id, task.list.taskseries[0].task[0].id)
+
 
 def test_smart_add_task(api, timeline):
 	task = api.TasksAdd(timeline, 'Pick up the milk tomorrow', parse=1)
 	assert task.list.taskseries[0].name == 'Pick up the milk'
 	assert task.list.taskseries[0].task[0].due is not None
-	api.TasksDelete(
-		timeline, task.list.id,
-		task.list.taskseries[0].id,
-		task.list.taskseries[0].task[0].id)
+	api.TasksDelete(timeline, task.list.id, task.list.taskseries[0].id, task.list.taskseries[0].task[0].id)
+
 
 @mark.asyncio
 async def test_async_add_and_delete_basic_task(apiAsync, timeline):
 	task = await apiAsync.TasksAdd(timeline, f'test_async_add_and_delete_basic_task {uuid4()}')
-	await apiAsync.TasksDelete(
-		timeline, task.list.id,
-		task.list.taskseries[0].id,
-		task.list.taskseries[0].task[0].id)
+	await apiAsync.TasksDelete(timeline, task.list.id, task.list.taskseries[0].id, task.list.taskseries[0].task[0].id)
+
 
 def test_pf_use_case(api, timeline, taskCreatorAPI):
 	prefix1 = 'prefix1: '
@@ -125,13 +128,12 @@ def test_pf_use_case(api, timeline, taskCreatorAPI):
 	task4 = taskCreatorAPI.Add(prefix2 + suffix2)
 	api.TasksComplete(timeline, task4.list.id, task4.list.taskseries[0].id, task4.list.taskseries[0].task[0].id)
 
-	emptyListResponse = api.TasksGetList(filter=
-		f'tag:auto AND tag:computer AND status:incomplete AND (name:"{prefix1}" OR name:"{prefix2}"')
+	emptyListResponse = api.TasksGetList(filter=f'tag:auto AND tag:computer AND status:incomplete AND (name:"{prefix1}" OR name:"{prefix2}"')
 	info(emptyListResponse)
 
-	nonEmptyListResponse = api.TasksGetList(filter=
-		f'(name:"{prefix1}" OR name:"{prefix2}"')
+	nonEmptyListResponse = api.TasksGetList(filter=f'(name:"{prefix1}" OR name:"{prefix2}"')
 	info(nonEmptyListResponse)
+
 
 def test_add_and_delete_complex_task(api, timeline):
 	name = f'test_add_and_delete_complex_task {uuid4()}'
@@ -166,9 +168,11 @@ def test_add_and_delete_complex_task(api, timeline):
 
 	api.TasksDelete(timeline, task.list.id, task.list.taskseries[0].id, task.list.taskseries[0].task[0].id)
 
+
 def test_delete_non_existing_task(api, timeline):
 	result = api.TasksDelete(timeline, '42', '43', '')
 	assert isinstance(result, FailStat)
+
 
 def test_tags(api, timeline, task):
 	listId = task.list.id
@@ -177,6 +181,7 @@ def test_tags(api, timeline, task):
 
 	api.TasksAddTags(timeline, listId, taskSeriesId, taskId, ['rtmilk-test-tag1'])
 	assert 'rtmilk-test-tag1' in {x.name for x in api.TagsGetList().tags.tag}
+
 
 def test_dates(api, timeline, task):
 	listId = task.list.id
@@ -205,6 +210,7 @@ def test_dates(api, timeline, task):
 	updatedTask = api.TasksSetStartDate(timeline, listId, taskSeriesId, taskId, start=startDate2)
 	assert updatedTask.list.taskseries[0].task[0].start == startDate2
 
+
 def test_set_wrong_start_due_dates(api, timeline, task):
 	listId = task.list.id
 	taskSeriesId = task.list.taskseries[0].id
@@ -222,13 +228,15 @@ def test_set_wrong_start_due_dates(api, timeline, task):
 	updatedTask = api.TasksSetStartDate(timeline, listId, taskSeriesId, taskId, start=startDate)
 	assert isinstance(updatedTask, FailStat)
 
-def test_get_list(api, task): # noqa: ARG001
+
+def test_get_list(api, task):  # noqa: ARG001
 	allTasks = api.TasksGetList()
 	if allTasks.tasks.list is None:
 		return
 	info([x.id for x in allTasks.tasks.list])
 	for list_ in allTasks.tasks.list:
 		info(f'List ID: {list_.id}')
+
 
 def test_last_sync(api, taskCreatorAPI):
 	start = datetime.now(timezone.utc)
@@ -251,6 +259,7 @@ def test_last_sync(api, taskCreatorAPI):
 	noChange = api.TasksGetList(last_sync=task1CreateTime + timedelta(seconds=1))
 	assert noChange.tasks.list is None, f'No tasks added after: {noChange.tasks}'
 
+
 def test_lists_get_list(api):
 	allLists = api.ListsGetList()
 	listNames = [x.name for x in allLists.lists.list]
@@ -259,16 +268,18 @@ def test_lists_get_list(api):
 	assert 'Personal' in listNames, listNames
 	assert 'Work' in listNames, listNames
 
+
 def test_add_list(api, timeline, newList):
 	assert isinstance(newList.list, RTMList)
 	assert not isinstance(newList.list, RTMSmartList)
 	assert newList.list.archived is False, newList
-	list_ = api.ListsSetName(timeline, newList.list.id, newList.list.name +' renamed')
+	list_ = api.ListsSetName(timeline, newList.list.id, newList.list.name + ' renamed')
 	assert list_.list.name == newList.list.name + ' renamed', list_
 	list_ = api.ListsArchive(timeline, list_.list.id)
 	assert list_.list.archived is True, list_
 	list_ = api.ListsUnarchive(timeline, list_.list.id)
 	assert list_.list.archived is False, list_
+
 
 def test_add_smart_list(api, timeline, newSmartList):
 	assert isinstance(newSmartList.list, RTMSmartList)
@@ -282,6 +293,7 @@ def test_add_smart_list(api, timeline, newSmartList):
 	result = api.ListsArchive(timeline, newSmartList.list.id)
 	assert isinstance(result, FailStat), 'Should have failed to archive a smart list'
 
+
 def test_subscriptions(api, timeline):
 	responseOriginal = api.PushGetSubscriptions()
 	listOriginal = responseOriginal.subscriptions.subscription if isinstance(responseOriginal.subscriptions, SubscriptionList) else responseOriginal.subscriptions
@@ -292,44 +304,42 @@ def test_subscriptions(api, timeline):
 	api.PushSubscribe(timeline=timeline, url='https://hook.example', topics='task_created', filter='', push_format='json', lease_seconds=60)
 
 	responseCurrent = api.PushGetSubscriptions()
-	listCurrent = responseCurrent.subscriptions.subscription if isinstance(responseCurrent.subscriptions,SubscriptionList) else responseCurrent.subscriptions
+	listCurrent = responseCurrent.subscriptions.subscription if isinstance(responseCurrent.subscriptions, SubscriptionList) else responseCurrent.subscriptions
 
 	assert len(listCurrent) - len(listOriginal) in {0, 1}, f'{listOriginal} -> {listCurrent}'
 
+
 def test_url():
-	fake = {'stat': 'ok',
-			'tasks': {
-				'list': [
-					{'id': '123456',
+	fake = {
+		'stat': 'ok',
+		'tasks': {
+			'list': [
+				{
+					'id': '123456',
 					'taskseries': [
-						{'created': '2022-09-28T01:52:58Z',
-						'id': '123456',
-						'location_id': '',
-						'modified': '2022-09-28T01:52:58Z',
-						'name': 'Test',
-						'notes': [],
-						'parent_task_id': '',
-						'participants': [],
-						'rrule': {'$t': 'FREQ=MONTHLY;INTERVAL=1;WKST=SU',
-									'every': '0'},
-						'source': 'js',
-						'tags': [],
-						'task': [
-							{'added': '2022-09-28T01:52:58Z',
-							'completed': '',
-							'deleted': '',
-							'due': '2022-10-27T15:00:00Z',
-							'estimate': '',
-							'has_due_time': '0',
-							'has_start_time': '0',
+						{
+							'created': '2022-09-28T01:52:58Z',
 							'id': '123456',
-							'postponed': '0',
-							'priority': 'N',
-							'start': ''},
+							'location_id': '',
+							'modified': '2022-09-28T01:52:58Z',
+							'name': 'Test',
+							'notes': [],
+							'parent_task_id': '',
+							'participants': [],
+							'rrule': {'$t': 'FREQ=MONTHLY;INTERVAL=1;WKST=SU', 'every': '0'},
+							'source': 'js',
+							'tags': [],
+							'task': [
+								{'added': '2022-09-28T01:52:58Z', 'completed': '', 'deleted': '', 'due': '2022-10-27T15:00:00Z', 'estimate': '', 'has_due_time': '0', 'has_start_time': '0', 'id': '123456', 'postponed': '0', 'priority': 'N', 'start': ''},
 							],
-						'url': '7:a'},
-						]}],
-			'rev': '87847jglkfujagg7gei543897jgslkg'}}
+							'url': '7:a',
+						},
+					],
+				}
+			],
+			'rev': '87847jglkfujagg7gei543897jgslkg',
+		},
+	}
 
 	r = TasksGetList.Out(**fake)
 	print(r)

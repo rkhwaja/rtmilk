@@ -3,10 +3,12 @@ from uuid import uuid4
 
 from rtmilk import And, Due, NameIs, Or, Priority, PriorityEnum, Status
 
+
 def testFilterString():
 	assert And(NameIs('the-name'), Status(True)).Text() == '(name:"the-name") AND (status:completed)'
 
 	assert Or(Priority(PriorityEnum.Priority1), NameIs('the-name')).Text() == '(priority:1) OR (name:"the-name")'
+
 
 def testFilterSearch(client, taskCreator):
 	name1 = f'task1 {uuid4()}'
@@ -21,4 +23,4 @@ def testFilterSearch(client, taskCreator):
 	task2.dueDate.Set(today)
 
 	tasks = client.Get(Or(NameIs(name1), Due(today)).Text())
-	assert len(tasks) == 2 # noqa: PLR2004
+	assert len(tasks) == 2  # noqa: PLR2004

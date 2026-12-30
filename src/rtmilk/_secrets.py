@@ -1,10 +1,12 @@
 from dataclasses import dataclass
 from hashlib import md5
 
+
 def _ApiSig(sharedSecret, params):
 	sortedItems = sorted(params.items(), key=lambda x: x[0])
 	concatenatedParams = ''.join((key + value for key, value in sortedItems))
-	return md5((sharedSecret + concatenatedParams).encode()).hexdigest() # noqa: S324
+	return md5((sharedSecret + concatenatedParams).encode()).hexdigest()  # noqa: S324
+
 
 @dataclass
 class Secrets:
@@ -21,6 +23,7 @@ class Secrets:
 		params.update(self._MethodParams(method))
 		params['api_sig'] = self._ApiSig(params)
 		return params
+
 
 @dataclass
 class SecretsWithAuthorization(Secrets):

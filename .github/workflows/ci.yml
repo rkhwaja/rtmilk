@@ -31,6 +31,8 @@ jobs:
         run: python -c "import rtmilk"
       - name: Linter
         run: poe lint
+      - name: Formatter
+        run: poe fmt-check
 
   tests:
     runs-on: ubuntu-latest

@@ -6,12 +6,14 @@ from pytest import fail, mark, raises
 
 from rtmilk import APIError, ValidateWebhookEvent
 
+
 def testClientDeleteWithNoDates(client):
 	_ = client.Get('')
 	taskAdded = client.Add(f'{uuid4()}')
 	taskAdded.tags.Set({'rtmilk-test-tag1', 'rtmilk-test-tag2'})
 	taskAdded.notes.Add('note title', 'note')
 	taskAdded.Delete()
+
 
 def testClientSync(client):
 	with raises(ValidationError):
@@ -61,9 +63,9 @@ def testClientSync(client):
 	assert newTaskToo.dueDate.value is None, 'Due date should have been updated'
 
 	# Update dates to datetimes
-	startDateTime = datetime.combine(dueDate, time(12, 42, 0), timezone.utc) # RTM discards the seconds
+	startDateTime = datetime.combine(dueDate, time(12, 42, 0), timezone.utc)  # RTM discards the seconds
 	newTask.startDate.Set(startDateTime)
-	dueDateTime = datetime.combine(dueDate, time(13, 43, 0), timezone.utc) # RTM discards the seconds
+	dueDateTime = datetime.combine(dueDate, time(13, 43, 0), timezone.utc)  # RTM discards the seconds
 	newTask.dueDate.Set(dueDateTime)
 
 	tasksWithTitle = client.Get(f'name:"{name}"')
@@ -73,6 +75,7 @@ def testClientSync(client):
 	assert newTaskToo.dueDate.value == dueDateTime, 'Due date should have been updated with the time'
 
 	newTaskToo.Delete()
+
 
 @mark.asyncio
 async def testClientAsync(client):
@@ -126,8 +129,9 @@ async def testClientAsync(client):
 
 	await newTaskToo.DeleteAsync()
 
+
 def test_Webhooks(client):
-	DUMMY_URL = f'https://hook.example/{uuid4()}/' # RTM adds the "/" to the end
+	DUMMY_URL = f'https://hook.example/{uuid4()}/'  # RTM adds the "/" to the end
 	originalSubscriptions = client.Subscriptions()
 	assert isinstance(originalSubscriptions, list)
 
@@ -153,6 +157,7 @@ def test_Webhooks(client):
 
 	withTestSubscriptionGone = client.Subscriptions()
 	assert any(sub.url == DUMMY_URL for sub in withTestSubscriptionGone) is False, 'We should see the new sub gone from the list'
+
 
 def test_WebhookEventValidation():
 	# this is the example from the documentation

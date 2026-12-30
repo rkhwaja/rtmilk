@@ -36,6 +36,9 @@ build-backend = "hatchling.build"
 [tool.poe.tasks]
 audit = "pysentry-rs ."
 build = "uv build"
+check = ["lint", "ty", "fmt-check"]
+fmt = "ruff format"
+fmt-check = "ruff format --check"
 test = "pytest"
 lint = "ruff check src tests"
 ty = "ty check src tests"

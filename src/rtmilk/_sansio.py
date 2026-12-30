@@ -14,17 +14,21 @@ REST_URL = 'https://api.rememberthemilk.com/services/rest/'
 
 _log = getLogger(__name__)
 
+
 def _RtmDate(date_):
 	"""Serialize python datetime object to string for use by main "set" API functions"""
 	return datetime(date_.year, date_.month, date_.day, hour=8).isoformat()
+
 
 def _RtmDatetime(datetime_):
 	"""Serialize python datetime object to string for use by main "set" API functions"""
 	return datetime_.isoformat()
 
+
 def _RebuildArgs(**kwargs):
 	"""Filter out the args that were set to None - they were optional"""
 	return {key: value for key, value in kwargs.items() if value is not None}
+
 
 def _ValidateReturn(type_, rsp):
 	try:
@@ -36,10 +40,12 @@ def _ValidateReturn(type_, rsp):
 	except ValidationError as e:
 		raise APIError(None, 'Fail information not returned by API') from e
 
+
 def ApiSig(sharedSecret, params):
 	sortedItems = sorted(params.items(), key=lambda x: x[0])
 	concatenatedParams = ''.join((key + value for key, value in sortedItems))
-	return md5((sharedSecret + concatenatedParams).encode()).hexdigest() # noqa: S324
+	return md5((sharedSecret + concatenatedParams).encode()).hexdigest()  # noqa: S324
+
 
 # the return parsing is the same for authorized and unauthorized calls
 # the signing of parameters is different for authorized and unauthorized calls
@@ -51,6 +57,7 @@ def ApiSig(sharedSecret, params):
 
 # no need to store the secrets in the call object itself, they're only used in the "In" call
 
+
 class Call:
 	def __init__(self, secrets):
 		self._secrets = secrets
@@ -58,8 +65,10 @@ class Call:
 	def CommonParams(self, method, **params):
 		return self._secrets.SignParams(method, **params)
 
+
 # don't do the 2 different base classes here, rely on the API objects to do it
 UnauthorizedCall = Call
+
 
 class TestEcho(UnauthorizedCall):
 	def In(self, **params):
@@ -69,6 +78,7 @@ class TestEcho(UnauthorizedCall):
 	def Out(cls, **rsp):
 		return EchoResponse(**rsp)
 
+
 class AuthGetFrob(UnauthorizedCall):
 	def In(self):
 		return self.CommonParams('rtm.auth.getFrob')
@@ -76,6 +86,7 @@ class AuthGetFrob(UnauthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return rsp['frob']
+
 
 class AuthGetToken(UnauthorizedCall):
 	@validate_call
@@ -86,6 +97,7 @@ class AuthGetToken(UnauthorizedCall):
 	def Out(cls, **rsp):
 		return rsp['auth']['token']
 
+
 class AuthCheckToken(UnauthorizedCall):
 	@validate_call
 	def In(self, auth_token: str):
@@ -95,16 +107,19 @@ class AuthCheckToken(UnauthorizedCall):
 	def Out(cls, **rsp):
 		return AuthResponse(**rsp)
 
+
 AuthorizedCall = Call
+
 
 class ListsAdd(AuthorizedCall):
 	def In(self, timeline: str, name: str, filter: str | None = None):
-		kwargs = _RebuildArgs(filter=filter) # TODO validate parameter
+		kwargs = _RebuildArgs(filter=filter)  # TODO validate parameter
 		return self.CommonParams('rtm.lists.add', timeline=timeline, name=name, **kwargs)
 
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(SingleListResponse, rsp)
+
 
 class ListsArchive(AuthorizedCall):
 	@validate_call
@@ -115,6 +130,7 @@ class ListsArchive(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(SingleListResponse, rsp)
 
+
 class ListsDelete(AuthorizedCall):
 	@validate_call
 	def In(self, timeline: str, list_id: str):
@@ -124,6 +140,7 @@ class ListsDelete(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(SingleListResponse, rsp)
 
+
 class ListsGetList(AuthorizedCall):
 	def In(self):
 		return self.CommonParams('rtm.lists.getList')
@@ -131,6 +148,7 @@ class ListsGetList(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(ListsResponse, rsp)
+
 
 class ListsSetDefaultList(AuthorizedCall):
 	@validate_call
@@ -141,6 +159,7 @@ class ListsSetDefaultList(AuthorizedCall):
 	def Out(cls):
 		return None
 
+
 class ListsSetName(AuthorizedCall):
 	@validate_call
 	def In(self, timeline: str, list_id: str, name: str):
@@ -149,6 +168,7 @@ class ListsSetName(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(SingleListResponse, rsp)
+
 
 class ListsUnarchive(AuthorizedCall):
 	@validate_call
@@ -159,6 +179,7 @@ class ListsUnarchive(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(SingleListResponse, rsp)
 
+
 class PushGetSubscriptions(AuthorizedCall):
 	def In(self):
 		return self.CommonParams('rtm.push.getSubscriptions')
@@ -166,6 +187,7 @@ class PushGetSubscriptions(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(SubscriptionListResponse, rsp)
+
 
 class PushGetTopics(AuthorizedCall):
 	def In(self):
@@ -175,10 +197,11 @@ class PushGetTopics(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TopicListResponse, rsp)
 
+
 class PushSubscribe(AuthorizedCall):
 	@validate_call
 	def In(self, url: HttpsUrl, topics: str, push_format: str, timeline: str, lease_seconds: int | None = None, filter: str | None = None):
-		kwargs = _RebuildArgs(lease_seconds=lease_seconds, filter=filter) # TODO validate parameters
+		kwargs = _RebuildArgs(lease_seconds=lease_seconds, filter=filter)  # TODO validate parameters
 		if 'lease_seconds' in kwargs:
 			kwargs['lease_seconds'] = str(kwargs['lease_seconds'])
 		return self.CommonParams('rtm.push.subscribe', url=url.unicode_string(), topics=topics, push_format=push_format, timeline=timeline, **kwargs)
@@ -186,6 +209,7 @@ class PushSubscribe(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(SubscriptionResponse, rsp)
+
 
 class PushUnsubscribe(AuthorizedCall):
 	def In(self, timeline: str, subscription_id: str):
@@ -195,6 +219,7 @@ class PushUnsubscribe(AuthorizedCall):
 	def Out(cls, **rsp):  # noqa: ARG003
 		return None
 
+
 class TimelinesCreate(AuthorizedCall):
 	def In(self):
 		return self.CommonParams('rtm.timelines.create')
@@ -202,6 +227,7 @@ class TimelinesCreate(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(TimelineResponse, rsp)
+
 
 class SettingsGetList(AuthorizedCall):
 	def In(self):
@@ -211,6 +237,7 @@ class SettingsGetList(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(SettingsResponse, rsp)
 
+
 class TagsGetList(AuthorizedCall):
 	def In(self):
 		return self.CommonParams('rtm.tags.getList')
@@ -218,6 +245,7 @@ class TagsGetList(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(TagListResponse, rsp)
+
 
 class TasksAdd(AuthorizedCall):
 	def In(self, timeline: str, name: str, list_id: str | None = None, parse: bool | None = None, parent_task_id: str | None = None, external_id: str | None = None):
@@ -230,6 +258,7 @@ class TasksAdd(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
 
+
 class TasksAddTags(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, tags: list[str]):
 		# TODO the join here should be done as part of the pydantic parameter validation stuff
@@ -239,6 +268,7 @@ class TasksAddTags(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
 
+
 class TasksComplete(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str):
 		return self.CommonParams('rtm.tasks.complete', timeline=timeline, list_id=list_id, taskseries_id=taskseries_id, task_id=task_id)
@@ -247,6 +277,7 @@ class TasksComplete(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
 
+
 class TasksDelete(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str):
 		return self.CommonParams('rtm.tasks.delete', timeline=timeline, list_id=list_id, taskseries_id=taskseries_id, task_id=task_id)
@@ -254,6 +285,7 @@ class TasksDelete(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
+
 
 class TasksGetList(AuthorizedCall):
 	def In(self, list_id: str | None = None, filter: str | None = None, last_sync: datetime | None = None):
@@ -272,6 +304,7 @@ class TasksGetList(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskListResponse, rsp)
 
+
 class TasksMovePriority(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, direction: PriorityDirectionEnum):
 		return self.CommonParams('rtm.tasks.movePriority', timeline=timeline, list_id=list_id, taskseries_id=taskseries_id, task_id=task_id, direction=direction.value)
@@ -279,6 +312,7 @@ class TasksMovePriority(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
+
 
 class TasksNotesAdd(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, note_title: str, note_text: str):
@@ -288,6 +322,7 @@ class TasksNotesAdd(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(NotesResponse, rsp)
 
+
 class TasksRemoveTags(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, tags: list[str]):
 		tagsAsString = ','.join(tags)
@@ -296,6 +331,7 @@ class TasksRemoveTags(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
+
 
 class TasksSetDueDate(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, due: date | datetime | str | None = None, has_due_time: bool | None = None, parse: bool | None = None):
@@ -320,6 +356,7 @@ class TasksSetDueDate(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
 
+
 class TasksSetName(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, name: str):
 		return self.CommonParams('rtm.tasks.setName', timeline=timeline, list_id=list_id, taskseries_id=taskseries_id, task_id=task_id, name=name)
@@ -328,16 +365,18 @@ class TasksSetName(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
 
+
 class TasksSetPriority(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, priority: PriorityEnum | None = None):
 		kwargs = _RebuildArgs(priority=priority)
-		if 'priority' in kwargs: # translate to the string that RTM needs
+		if 'priority' in kwargs:  # translate to the string that RTM needs
 			kwargs['priority'] = kwargs['priority'].value
 		return self.CommonParams('rtm.tasks.setPriority', timeline=timeline, list_id=list_id, taskseries_id=taskseries_id, task_id=task_id, **kwargs)
 
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskPayload, rsp['list'])
+
 
 class TasksSetStartDate(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, start: date | datetime | str | None = None, has_start_time: bool | None = None, parse: bool | None = None):
@@ -362,6 +401,7 @@ class TasksSetStartDate(AuthorizedCall):
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
 
+
 class TasksSetTags(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str, tags: list[str] | None = None):
 		kwargs = _RebuildArgs(tags=tags)
@@ -372,6 +412,7 @@ class TasksSetTags(AuthorizedCall):
 	@classmethod
 	def Out(cls, **rsp):
 		return _ValidateReturn(TaskResponse, rsp)
+
 
 class TasksUncomplete(AuthorizedCall):
 	def In(self, timeline: str, list_id: str, taskseries_id: str, task_id: str):
