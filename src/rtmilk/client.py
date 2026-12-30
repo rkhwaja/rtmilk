@@ -14,6 +14,7 @@ from ._utils import HttpsUrl
 
 _log = getLogger(__name__)
 
+
 class Task:
 	"""Represents an RTM task"""
 
@@ -38,18 +39,13 @@ class Task:
 	@validate_call
 	def Delete(self):
 		_log.info(f'{self}.Delete')
-		_RaiseIfError(self._client.api.TasksDelete(timeline=self._client.timeline,
-								list_id=self._listId,
-								taskseries_id=self._taskSeriesId,
-								task_id=self._taskId))
+		_RaiseIfError(self._client.api.TasksDelete(timeline=self._client.timeline, list_id=self._listId, taskseries_id=self._taskSeriesId, task_id=self._taskId))
 
 	@validate_call
 	async def DeleteAsync(self):
 		_log.info(f'{self}.DeleteAsync')
-		_RaiseIfError(await self._client.apiAsync.TasksDelete(timeline=self._client.timeline,
-								list_id=self._listId,
-								taskseries_id=self._taskSeriesId,
-								task_id=self._taskId))
+		_RaiseIfError(await self._client.apiAsync.TasksDelete(timeline=self._client.timeline, list_id=self._listId, taskseries_id=self._taskSeriesId, task_id=self._taskId))
+
 
 @dataclass
 class Subscription:
@@ -61,12 +57,15 @@ class Subscription:
 	topics: list[str]
 	filter: str
 
+
 def _CreateSubscriptionFromResponse(apiResponse):
 	return Subscription(apiResponse.id, apiResponse.url, apiResponse.format, apiResponse.expires, apiResponse.pending, apiResponse.topics.topic, apiResponse.filter)
+
 
 # Serialize python datetime object to string for use by filters
 def FilterDate(date_):
 	return datetime.strftime(date_, '%m/%d/%Y')
+
 
 def _LoadDate(rtmDate, hasTime):
 	if rtmDate is None:
@@ -74,6 +73,7 @@ def _LoadDate(rtmDate, hasTime):
 	if hasTime:
 		return rtmDate
 	return rtmDate.date()
+
 
 def _CreateFromTaskSeries(client, listId, taskSeries):
 	_log.info(f'{taskSeries=}')
@@ -91,6 +91,7 @@ def _CreateFromTaskSeries(client, listId, taskSeries):
 
 	return result
 
+
 def _CreateListOfTasks(client, listResponse):
 	if listResponse.tasks.list is None:
 		return []
@@ -101,17 +102,20 @@ def _CreateListOfTasks(client, listResponse):
 		tasks.extend([_CreateFromTaskSeries(client, listId=list_.id, taskSeries=ts) for ts in list_.taskseries])
 	return tasks
 
+
 def CreateClient(clientId: str, clientSecret: str, token: str) -> _Client:
 	"""Create RTM client object synchronously"""
 	client = _Client(clientId, clientSecret, token)
 	client._CreateTimeline()
 	return client
 
+
 async def CreateClientAsync(clientId: str, clientSecret: str, token: str) -> _Client:
 	"""Create RTM client object asynchronously"""
 	client = _Client(clientId, clientSecret, token)
 	await client._CreateTimelineAsync()
 	return client
+
 
 class _Client:
 	"""Wraps the timeline and adds convenience functions to add and query tasks"""
@@ -140,7 +144,7 @@ class _Client:
 	def Add(self, name: str, parent: InstanceOf[Task] | None = None) -> Task:
 		_log.info(f'Add: {name}')
 		parentId = parent._taskId if parent is not None else None
-		taskResponse = _RaiseIfError(self.api.TasksAdd(self.timeline, name, parent_task_id=parentId)) # ty: ignore[invalid-argument-type]
+		taskResponse = _RaiseIfError(self.api.TasksAdd(self.timeline, name, parent_task_id=parentId))  # ty: ignore[invalid-argument-type]
 		return _CreateFromTaskSeries(self, listId=taskResponse.list.id, taskSeries=taskResponse.list.taskseries[0])
 
 	@validate_call
@@ -169,7 +173,7 @@ class _Client:
 	async def AddAsync(self, name: str, parent: InstanceOf[Task] | None = None) -> Task:
 		_log.info(f'AddAsync: {name}')
 		parentId = parent._taskId if parent is not None else None
-		taskResponse = _RaiseIfError(await self.apiAsync.TasksAdd(self.timeline, name, parent_task_id=parentId)) # ty: ignore[invalid-argument-type]
+		taskResponse = _RaiseIfError(await self.apiAsync.TasksAdd(self.timeline, name, parent_task_id=parentId))  # ty: ignore[invalid-argument-type]
 		return _CreateFromTaskSeries(self, listId=taskResponse.list.id, taskSeries=taskResponse.list.taskseries[0])
 
 	@validate_call

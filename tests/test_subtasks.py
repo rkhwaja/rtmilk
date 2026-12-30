@@ -8,12 +8,30 @@ from rtmilk import CreateClient, CreateClientAsync
 def task_response(name):
 	created = '2022-09-28T01:52:58Z'
 	task = {
-		'id': 'task-id', 'added': created, 'completed': '', 'deleted': '', 'due': '', 'start': '',
-		'estimate': '', 'has_due_time': '0', 'has_start_time': '0', 'postponed': '0', 'priority': 'N',
+		'id': 'task-id',
+		'added': created,
+		'completed': '',
+		'deleted': '',
+		'due': '',
+		'start': '',
+		'estimate': '',
+		'has_due_time': '0',
+		'has_start_time': '0',
+		'postponed': '0',
+		'priority': 'N',
 	}
 	series = {
-		'id': 'series-id', 'name': name, 'created': created, 'modified': created, 'source': 'api',
-		'url': '', 'location_id': '', 'participants': [], 'notes': [], 'tags': [], 'task': [task],
+		'id': 'series-id',
+		'name': name,
+		'created': created,
+		'modified': created,
+		'source': 'api',
+		'url': '',
+		'location_id': '',
+		'participants': [],
+		'notes': [],
+		'tags': [],
+		'task': [task],
 	}
 	return {'stat': 'ok', 'transaction': {'id': '1', 'undoable': '1'}, 'list': {'id': 'list-id', 'taskseries': [series]}}
 

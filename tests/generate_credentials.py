@@ -9,10 +9,12 @@ from rtmilk import AuthorizationSession
 
 try:
 	from dotenv import load_dotenv
+
 	load_dotenv()
 	print('.env imported')
 except ImportError:
 	pass
+
 
 def Authorize():
 	authenticationSession = AuthorizationSession(environ['RTM_API_KEY'], environ['RTM_SHARED_SECRET'], 'delete')
@@ -26,6 +28,7 @@ def Authorize():
 	with open(filename, 'w', encoding='utf-8') as f:
 		f.write(token)
 	print(f'Authorization token written to {filename}')
+
 
 if __name__ == '__main__':
 	Authorize()

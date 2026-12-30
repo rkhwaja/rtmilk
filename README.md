@@ -13,16 +13,16 @@ client = CreateClient(API_KEY, SHARED_SECRET, TOKEN)
 client2 = await CreateClientAsync(API_KEY, SHARED_SECRET, TOKEN)
 
 try:
-    task = client.Add(name='name 1')
-    assert task.complete.value is False
-    task.tags.Set({'tag1', 'tag2'})
-    assert task.tags.value == {'tag1', 'tag2'}
-    task = await client.AddAsync(name='name 2')
-    await task.tags.SetAsync({'tag1', 'tag2'})
-    tasks = client2.Get('name:"name 1"')
-    assert tasks[0].tags.value == {'tag1', 'tag2'}
+	task = client.Add(name='name 1')
+	assert task.complete.value is False
+	task.tags.Set({'tag1', 'tag2'})
+	assert task.tags.value == {'tag1', 'tag2'}
+	task = await client.AddAsync(name='name 2')
+	await task.tags.SetAsync({'tag1', 'tag2'})
+	tasks = client2.Get('name:"name 1"')
+	assert tasks[0].tags.value == {'tag1', 'tag2'}
 except APIError as e:
-    print(e)
+	print(e)
 ```
 
 To add a subtask, pass the parent task returned by `Add` or `Get`.
@@ -43,7 +43,7 @@ api = API(API_KEY, SHARED_SECRET, TOKEN)
 timeline = api.TimelinesCreate().timeline
 result = api.TasksAdd(timeline, 'task name')
 if isinstance(result, FailStat):
-    print(f'Error: {result}')
+	print(f'Error: {result}')
 ```
 
 ```python
@@ -54,7 +54,7 @@ apiAsync = APIAsync(API_KEY, SHARED_SECRET, TOKEN)
 timeline = await apiAsync.TimelinesCreate().timeline
 result = await apiAsync.TasksAdd(timeline, 'task name')
 if isinstance(result, FailStat):
-    print(f'Error: {result}')
+	print(f'Error: {result}')
 ```
 
 # Authorization

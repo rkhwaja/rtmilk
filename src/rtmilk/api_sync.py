@@ -16,6 +16,7 @@ from ._utils import HttpsUrl
 
 _log = getLogger(__name__)
 
+
 def _CallSync(params):
 	try:
 		response = get(REST_URL, params=params)
@@ -23,6 +24,7 @@ def _CallSync(params):
 		return json['rsp']
 	except (RequestException, ValueError) as e:
 		raise BaseError from e
+
 
 class UnauthorizedAPI(UnauthorizedAPIBase):
 	"""Synchronous wrappers for API calls that don't need authorization"""
@@ -40,6 +42,7 @@ class UnauthorizedAPI(UnauthorizedAPIBase):
 	@validate_call
 	def AuthCheckToken(self, auth_token: str) -> AuthResponse:
 		return AuthCheckToken.Out(**_CallSync(AuthCheckToken(self._secrets).In(auth_token)))
+
 
 # replace self._secrets with the authorized version
 # allow to call unauthorized secrets with the same object
